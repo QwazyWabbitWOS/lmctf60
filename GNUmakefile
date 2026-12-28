@@ -82,11 +82,11 @@ endif
 # this will let you build 32-bits on ia64 systems
 #
 ifndef REV
-    REV := $(shell git rev-list HEAD | wc -l)
+    REV := $(shell git rev-list HEAD | awk 'END { print NR }')
 endif
 
 ifndef VER
-    VER := r$(REV)~$(shell git rev-parse --short HEAD)
+    VER := r$(REV)-$(shell git rev-parse --short HEAD)
 endif
 
 # This is for native build
@@ -155,7 +155,7 @@ TARGET = game$(ARCH)-lmctf-$(VER).so
 CC = gcc -std=c11
 
 SHELL = /bin/sh
-#for Windows or when we don't know the OS.
+# for Windows or when we don't know the OS.
 LIBTOOL = ldd
 CFLAGS += -g -Wall
 
@@ -184,8 +184,33 @@ endif
 ifeq ($(shell uname),Darwin)
 CFLAGS += -DLINUX
 LDFLAGS = -ldl -lm
-LIBTOOL = otool
+LIBTOOL = otool -L
 endif
+
+# Apple Silicon arm64
+ifeq ($(shell uname -s),Darwin)
+  # Keep the source's Unix/POSIX code paths if needed, but don't claim
+  # this is Linux unless the source specifically requires that macro.
+  CFLAGS += -DMACOS -fno-common
+
+  # macOS shared-library build; use Apple's native architecture name.
+  CFLAGS += -fPIC -arch $(shell uname -m)
+  LDFLAGS += -dynamiclib -arch $(shell uname -m)
+
+  # dynamic shared libraries
+  # SHLIBLDFLAGS = -dynamiclib
+
+  # `otool` is a tool, not a LIBTOOL-compatible drop-in.
+  # Let's pass it a flag 
+  LIBTOOL = otool -L
+endif
+
+ifeq ($(shell uname -s),Darwin)
+  TARGET = game.dylib
+else
+  TARGET = game$(ARCH)-lmctf-$(VER)
+endif
+
 
 # Linker flags for building a shared library (*.so).
 #
@@ -205,10 +230,13 @@ SHLIBLDFLAGS = -shared
 # Targets
 ######################################################################
 
-all: GitRevisionInfo dep $(TARGET)
+all: GitRevisionInfo dep $(TARGET) motdInfo dep $(TARGET)
 
 GitRevisionInfo:
 	sed -e 's/\$$//g' GitRevisionInfo.tmpl | sed -e "s/WCLOGCOUNT+2/${REV}/g" | sed -e "s/WCREV=7/${VER}/g"  | sed -e "s/WCNOW=%Y/$(shell date +%Y)/g" > GitRevisionInfo.h
+
+motdInfo:
+	sed -e 's/\$$//g' motdInfo.tmpl | sed -e "s/REVISION/${VER}/g" | sed -e "s/CDAY/$(shell date +'%b %e %Y')/g" > motd.txt
 
 .c.o:
 	$(CC) $(CFLAGS) $(SHLIBCFLAGS) -o $@ -c $<
@@ -231,7 +259,7 @@ stripcr:	.
 
 clean:
 		@echo "Deleting temporary files..."
-		@rm -f $(OBJS) GitRevisionInfo.h *.orig ~* core
+		@rm -f $(OBJS) GitRevisionInfo.h *.orig ~* core game.dylib motd.txt
 
 distclean:	clean
 		@echo "Deleting everything that can be rebuilt..."
