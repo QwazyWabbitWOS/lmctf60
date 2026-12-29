@@ -90,10 +90,10 @@ ifndef VER
 endif
 
 # This is for native build
-CFLAGS=-O3 -DARCH="$(ARCH)" -DSTDC_HEADERS -DVER='"$(VER)"'
+CFLAGS=-O2 -DARCH="$(ARCH)" -DSTDC_HEADERS -DVER='"$(VER)"'
 # This is for 32-bit build on 64-bit host
 ifeq ($(ARCH),i386)
-CFLAGS =-m32 -O3 -DARCH="$(ARCH)" -DSTDC_HEADERS -DVER='"$(VER)"' -I/usr/include
+CFLAGS =-m32 -O2 -DARCH="$(ARCH)" -DSTDC_HEADERS -DVER='"$(VER)"' -I/usr/include
 endif
 
 ######################################################################
@@ -207,10 +207,11 @@ endif
 
 ifeq ($(shell uname -s),Darwin)
   TARGET = game.dylib
+else ifeq ($(PLATFORM),Windows)
+  TARGET = game$(ARCH)-lmctf-$(VER).dll
 else
-  TARGET = game$(ARCH)-lmctf-$(VER)
+  TARGET = game$(ARCH)-lmctf-$(VER).so
 endif
-
 
 # Linker flags for building a shared library (*.so).
 #
