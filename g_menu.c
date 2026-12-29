@@ -1630,7 +1630,7 @@ void SetMapsForMenu( edict_t *ent)
 	}
 
 	slPtr = shortList;
-	for (int ct = 0; ct < start; ct++)
+	for (int ct = 0; ct < start && slPtr; ct++)
 		slPtr = slPtr->next;
 
 

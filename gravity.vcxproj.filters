@@ -314,21 +314,6 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <None Include="deaths.txt">
-      <Filter>Information files</Filter>
-    </None>
-    <None Include="license.txt">
-      <Filter>Information files</Filter>
-    </None>
-    <None Include="readme301.txt">
-      <Filter>Information files</Filter>
-    </None>
-    <None Include="scores.txt">
-      <Filter>Information files</Filter>
-    </None>
-    <None Include="TE todo.txt">
-      <Filter>Information files</Filter>
-    </None>
     <None Include="Makefile" />
     <None Include="team.def">
       <Filter>Resource Files</Filter>

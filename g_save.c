@@ -152,7 +152,7 @@ void InitGame(void)
 
 	// END CTF CODE -- LM_JORM
 
-	gi.dprintf("==== InitGame %s %d-%s %s ====\n", GAMEVERSION, LMCTF_REVISION, LMCTF_VERSION, __DATE__);
+	gi.dprintf("==== InitGame %s %s-%s %s ====\n", GAMEVERSION, LMCTF_REVISION, LMCTF_VERSION, __DATE__);
 
 	// seed the random number generator
 	srand((unsigned)time(NULL));
@@ -170,8 +170,8 @@ void InitGame(void)
 	// noset vars
 	dedicated = gi.cvar("dedicated", "0", CVAR_NOSET);
 
-	gi.cvar("revision", va("%d", LMCTF_REVISION), CVAR_SERVERINFO);
-	gi.cvar_set("revision", va("%d-%s", LMCTF_REVISION, LMCTF_VERSION));
+	gi.cvar("revision", va("%s", LMCTF_REVISION), CVAR_SERVERINFO);
+	gi.cvar_set("revision", va("%s-%s", LMCTF_REVISION, LMCTF_VERSION));
 
 	// latched vars
 	sv_cheats = gi.cvar("cheats", "0", CVAR_SERVERINFO | CVAR_LATCH);

@@ -1,2 +1,10 @@
-# .depend file
+*.d
+*.o
+*.so
+.vs
+Debug
+Release
+x64
+*.user
 .depend
+/GitRevisionInfo.h
