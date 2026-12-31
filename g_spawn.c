@@ -306,8 +306,12 @@ void WriteEntFile (char *mapname, char *entities)
 	strcat (name, ".ent");
 
 	fp = fopen (name, "wt");
-	fwrite(entities, 1, strlen(entities), fp);
+	if(fp) {
+		fwrite(entities, 1, strlen(entities), fp);
 	fclose(fp);
+	}
+	else
+		gi.dprintf("Error: unable to write ent file %s\n", name);
 }
 
 char* ReadEntFile(char* mapname, char* entities)
@@ -499,17 +503,13 @@ void ED_ParseField (char *key, char *value, edict_t *ent)
 				*(char **)(b+f->ofs) = ED_NewString (value);
 				break;
 			case F_VECTOR:
-				if (sscanf(value, "%f %f %f", &vec[0], &vec[1], &vec[2])) {
-					((float*)(b + f->ofs))[0] = vec[0];
-					((float*)(b + f->ofs))[1] = vec[1];
-					((float*)(b + f->ofs))[2] = vec[2];
+				if (sscanf(value, "%f %f %f", &vec[0], &vec[1], &vec[2]) != 3) {
+					gi.dprintf("Vector field incomplete in %s, map: %s, entity: %i, field: %s\n",
+						__func__, level.mapname, ent->s.number, key);
 				}
-				else {
-					((float*)(b + f->ofs))[0] = vec[0];	// if we get here, it's an error in the map
-					((float*)(b + f->ofs))[1] = vec[1]; // set all zeroes and log a warning.
-					((float*)(b + f->ofs))[2] = vec[2];
-					gi.dprintf("WARNING: Vector field incomplete in %s, map: %s, field: %s\n", __func__, level.mapname, f->name);
-				}
+				((float*)(b + f->ofs))[0] = vec[0];
+				((float*)(b + f->ofs))[1] = vec[1];
+				((float*)(b + f->ofs))[2] = vec[2];
 				break;
 			case F_INT:
 				*(int *)(b+f->ofs) = atoi(value);
@@ -553,24 +553,29 @@ char *ED_ParseEdict (char *data, edict_t *ent)
 
 // go through all the dictionary pairs
 	while (1)
-	{	
-	// parse key
-		com_token = COM_Parse (&data);
+	{
+		// parse key
+		com_token = COM_Parse(&data);
 		if (com_token[0] == '}')
 			break;
-		if (!data)
-			gi.error ("ED_ParseEntity: EOF without closing brace");
+		if (!data) {
+			gi.error("ED_ParseEntity: EOF without closing brace");
+			exit(EXIT_FAILURE);
+		}
 
-		strncpy (keyname, com_token, sizeof(keyname)-1);
-		
-	// parse value	
-		com_token = COM_Parse (&data);
-		if (!data)
-			gi.error ("ED_ParseEntity: EOF without closing brace");
+		strncpy(keyname, com_token, sizeof(keyname) - 1);
 
-		if (com_token[0] == '}')
-			gi.error ("ED_ParseEntity: closing brace without data");
+		// parse value	
+		com_token = COM_Parse(&data);
+		if (!data) {
+			gi.error("ED_ParseEntity: EOF without closing brace");
+			exit(EXIT_FAILURE);
+		}
 
+		if (com_token[0] == '}') {
+			gi.error("ED_ParseEntity: closing brace without data");
+			exit(EXIT_FAILURE);
+		}
 		init = true;	
 
 	// keynames with a leading underscore are used for utility comments,
@@ -957,8 +962,10 @@ void SpawnEntities (char *mapname, char *entities, char *spawnpoint)
 		com_token = COM_Parse (&entities);
 		if (!entities)
 			break;
-		if (com_token[0] != '{')
-			gi.error ("ED_LoadFromFile: found %s when expecting {",com_token);
+		if (com_token[0] != '{') {
+			gi.error("ED_LoadFromFile: found %s when expecting {", com_token);
+			exit(EXIT_FAILURE);
+		}
 
 		if (!ent)
 			ent = g_edicts;

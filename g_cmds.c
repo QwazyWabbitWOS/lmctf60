@@ -252,17 +252,26 @@ void PlayVoiceSound(edict_t *ent, char *sound)
 /* This function validates the name of the requested
  sound file. If the path is invalid return the path
  of whatever we have initialized 'result' to be here. */
-static char* ValidateSoundName(char* sound)
+static char* ValidateSoundName(const char* sound)
 {
-	static char buffer[MAX_QPATH] = { 0 };
-	static char result[MAX_QPATH] = { 0 };	//QW// blank path for now
+	static char result[MAX_QPATH] = { 0 };
 
-	memset(result, 0, MAX_QPATH);
-	memcpy(buffer, sound, MAX_QPATH - 1);
-	if (sscanf(buffer, "%[^;\\/:*?\"<>| \t\n\r]", result))
-		return result;	// a valid sound file
-	else
-		return result;	// a default sound file
+	if (!sound) {
+		result[0] = '\0';
+		return result;
+	}
+
+	// Find the index of the first invalid character
+	size_t len = strcspn(sound, ";\\/:*?\"<>| \t\n\r");
+
+	if (len >= MAX_QPATH) {
+		len = MAX_QPATH - 1;
+	}
+
+	memcpy(result, sound, len);
+	result[len] = '\0';
+
+	return result;
 }
 
 void Cmd_PlayTeamSound_f(edict_t *ent)
@@ -293,7 +302,6 @@ qboolean OnSameTeam (edict_t *ent1, edict_t *ent2)
 void SelectNextItem (edict_t *ent, int itflags)
 {
 	gclient_t	*cl;
-	int			i, index;
 	gitem_t		*it;
 	it = 0;
 
@@ -313,9 +321,9 @@ void SelectNextItem (edict_t *ent, int itflags)
 	}
 
 	// scan  for the next valid one
-	for (i=1 ; i<=MAX_ITEMS ; i++)
+	for (int i = 1; i <= MAX_ITEMS; i++)
 	{
-		index = (cl->pers.selected_item + i)%MAX_ITEMS;
+		int index = (cl->pers.selected_item + i) % MAX_ITEMS;
 		if (!cl->pers.inventory[index])
 			continue;
 		it = &itemlist[index];
@@ -335,7 +343,6 @@ void SelectPrevItem (edict_t *ent, int itflags)
 {
 	gclient_t	*cl;
 	int			i;
-	int			index;
 	gitem_t		*it;
 
 	it = 0;
@@ -356,7 +363,7 @@ void SelectPrevItem (edict_t *ent, int itflags)
 	// scan  for the next valid one
 	for (i=1 ; i<=MAX_ITEMS ; i++)
 	{
-		index = (cl->pers.selected_item + MAX_ITEMS - i)%MAX_ITEMS;
+		int index = (cl->pers.selected_item + MAX_ITEMS - i)%MAX_ITEMS;
 		if (!cl->pers.inventory[index])
 			continue;
 		it = &itemlist[index];
@@ -844,7 +851,6 @@ Cmd_WeapPrev_f
 void Cmd_WeapPrev_f (edict_t *ent)
 {
 	gclient_t	*cl;
-	int			i, index;
 	gitem_t		*it;
 	int			selected_weapon;
 
@@ -861,9 +867,9 @@ void Cmd_WeapPrev_f (edict_t *ent)
 	selected_weapon = ITEM_INDEX(cl->pers.weapon);
 
 	// scan  for the next valid one
-	for (i=1 ; i<=MAX_ITEMS ; i++)
+	for (int i=1 ; i<=MAX_ITEMS ; i++)
 	{
-		index = (selected_weapon + i)%MAX_ITEMS;
+		int index = (selected_weapon + i)%MAX_ITEMS;
 		if (!cl->pers.inventory[index])
 			continue;
 		it = &itemlist[index];
@@ -892,7 +898,6 @@ Cmd_WeapNext_f
 void Cmd_WeapNext_f (edict_t *ent)
 {
 	gclient_t	*cl;
-	int			i, index;
 	gitem_t		*it;
 	int			selected_weapon;
 
@@ -909,15 +914,15 @@ void Cmd_WeapNext_f (edict_t *ent)
 	selected_weapon = ITEM_INDEX(cl->pers.weapon);
 
 	// scan  for the next valid one
-	for (i=1 ; i<=MAX_ITEMS ; i++)
+	for (int i = 1; i <= MAX_ITEMS; i++)
 	{
-		index = (selected_weapon + MAX_ITEMS - i)%MAX_ITEMS;
+		int index = (selected_weapon + MAX_ITEMS - i) % MAX_ITEMS;
 		if (!cl->pers.inventory[index])
 			continue;
 		it = &itemlist[index];
 		if (!it->use)
 			continue;
-		if (! (it->flags & IT_WEAPON) )
+		if (!(it->flags & IT_WEAPON))
 			continue;
 
 		// LM_JORM -- Remove grapple from list if offhand is on
@@ -1488,7 +1493,7 @@ void Cmd_InfoEnt_f (edict_t *ent)
 
 	p = gi.args();
 
-	if (sscanf(p, "%s %[^\n]", enttype, entcolor))
+	if (sscanf(p, "%99s %99[^\n]", enttype, entcolor))
 	{
 		if (!Q_stricmp(entcolor, "red"))
 			red = 1;
@@ -1698,8 +1703,16 @@ void Cmd_InfoEnt_f (edict_t *ent)
 	strcat (name, ".ent");
 
 	fp = fopen (name, "a");
-	fwrite(entities, 1, strlen(entities), fp);
-	fclose(fp);
+	if (fp)
+	{
+		fwrite(entities, 1, strlen(entities), fp);
+		fclose(fp);
+	}
+	else
+	{
+		gi.centerprintf(ent, "Unable to open %s for writing\n", name);
+		return;
+	}
 }
 
 
@@ -2029,10 +2042,9 @@ void Cmd_Kick_f (edict_t *ent)
 }
 
 
-void Cmd_Match_f (edict_t *ent)
+void Cmd_Match_f(edict_t* ent)
 {
-	char *p;
-	int i;
+	char* p;
 	char message[MAX_INFO_STRING];
 
 	if (!(ent->client->ctf.extra_flags & CTF_EXTRAFLAGS_REFEREE))
@@ -2050,12 +2062,12 @@ void Cmd_Match_f (edict_t *ent)
 	}
 	else
 	{
-		for (i=0; maplist[i].mapname; i++)
+		for (int i = 0; maplist[i].mapname; i++)
 		{
 			if (!strcmp(maplist[i].mapname, p))
 			{
 				ctf_SafePrint(ent, PRINT_HIGH, "Match countdown beginning.\n");
-				StartMatch (p);
+				StartMatch(p);
 				return;
 			}
 		}
@@ -2171,7 +2183,6 @@ void Cmd_Say_f (edict_t *ent, qboolean team, qboolean arg0)
 {
 	int		j;
 	edict_t	*other;
-	char	*p;
 	char	temp[MAX_INFO_STRING];
 	char	text[MAX_INFO_STRING];
 
@@ -2196,7 +2207,7 @@ void Cmd_Say_f (edict_t *ent, qboolean team, qboolean arg0)
 	}
 	else
 	{
-		p = gi.args();
+		char* p = gi.args();
 
 		if (*p == '"')
 		{
@@ -2245,7 +2256,7 @@ void Cmd_Say_f (edict_t *ent, qboolean team, qboolean arg0)
 void Cmd_PlayerList_f(edict_t *ent)
 {
 	int i;
-	char st[80];
+	char str[80];
 	char text[MAX_MSGLEN];
 	edict_t *e2;
 
@@ -2255,7 +2266,7 @@ void Cmd_PlayerList_f(edict_t *ent)
 		if (!e2->inuse)
 			continue;
 
-		Com_sprintf(st, sizeof(st), "%02d:%02d %4d %3d %s%s id: %i\n",
+		Com_sprintf(str, sizeof(str), "%02d:%02d %4d %3d %s%s id: %i\n",
 			(level.framenum - e2->client->resp.enterframe) / 600,
 			((level.framenum - e2->client->resp.enterframe) % 600)/10,
 			e2->client->ping,
@@ -2263,12 +2274,12 @@ void Cmd_PlayerList_f(edict_t *ent)
 			e2->client->pers.netname,
 			e2->client->resp.spectator ? " (spectator)" : "",
 			e2->client->ctf.ctfid);
-		if (strlen(text) + strlen(st) > sizeof(text) - 50) {
+		if (strlen(text) + strlen(str) > sizeof(text) - 50) {
 			sprintf(text+strlen(text), "And more...\n");
 			gi.cprintf(ent, PRINT_HIGH, "%s", text);
 			return;
 		}
-		strcat(text, st);
+		strcat(text, str);
 	}
 	gi.cprintf(ent, PRINT_HIGH, "%s", text);
 }
@@ -2412,16 +2423,6 @@ void ClientCommand (edict_t *ent)
 		return;		// not fully in game yet
 
 	cmd = gi.argv(0);
-
-
-#ifdef BAT_DEBUG
-	if(Q_stricmp (cmd, "danman") == 0)
-	{
-		Cmd_DanMan(ent);
-		return;
-	}
-#endif
-
 
 	if (Q_stricmp (cmd, "test") == 0) {
 		Cmd_Test_f(ent);

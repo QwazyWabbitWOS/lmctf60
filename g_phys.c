@@ -86,7 +86,7 @@ qboolean SV_RunThink (edict_t *ent)
 	ent->nextthink = 0;
 	if (!ent->think) {
 		gi.error("NULL ent->think");
-		return false;
+		exit(EXIT_FAILURE);
 	}
 	ent->think (ent);
 
@@ -575,8 +575,10 @@ void SV_Physics_Pusher (edict_t *ent)
 				break;	// move was blocked
 		}
 	}
-	if (pushed_p > &pushed[MAX_EDICTS])
-		gi.error (ERR_FATAL, "pushed_p > &pushed[MAX_EDICTS], memory corrupted");
+	if (pushed_p > &pushed[MAX_EDICTS]) {
+		gi.error(ERR_FATAL, "pushed_p > &pushed[MAX_EDICTS], memory corrupted");
+		exit(EXIT_FAILURE);
+	}
 
 	if (part)
 	{

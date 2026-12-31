@@ -8,3 +8,6 @@ x64
 *.user
 .depend
 /GitRevisionInfo.h
+/lmctf-cppcheck-build-dir
+*.cppcheck
+/motd.txt

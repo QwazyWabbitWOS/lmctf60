@@ -123,11 +123,10 @@
       <OutputFile>.\Release/gravity.bsc</OutputFile>
     </Bscmake>
     <PostBuildEvent>
-      <Command>
-      </Command>
+      <Command>git rev-list --count HEAD</Command>
     </PostBuildEvent>
     <PreBuildEvent>
-      <Command>GitWCRev.exe . GitRevisionInfo.tmpl GitRevisionInfo.h</Command>
+      <Command>GitWCRev.exe . GitRevisionInfo.tmpl GitRevisionInfo.h -q</Command>
     </PreBuildEvent>
     <PreBuildEvent>
       <Message>Configuring GIT Revisions</Message>
@@ -171,11 +170,10 @@
       <OutputFile>.\Release/gravity.bsc</OutputFile>
     </Bscmake>
     <PostBuildEvent>
-      <Command>
-      </Command>
+      <Command>git rev-list --count HEAD</Command>
     </PostBuildEvent>
     <PreBuildEvent>
-      <Command>GitWCRev.exe . GitRevisionInfo.tmpl GitRevisionInfo.h</Command>
+      <Command>GitWCRev.exe . GitRevisionInfo.tmpl GitRevisionInfo.h -q</Command>
     </PreBuildEvent>
     <PreBuildEvent>
       <Message>Configuring GIT Revisions</Message>
@@ -219,11 +217,10 @@
       <OutputFile>.\Debug/gravity.bsc</OutputFile>
     </Bscmake>
     <PostBuildEvent>
-      <Command>
-      </Command>
+      <Command>git rev-list --count HEAD</Command>
     </PostBuildEvent>
     <PreBuildEvent>
-      <Command>GitWCRev.exe . GitRevisionInfo.tmpl GitRevisionInfo.h</Command>
+      <Command>GitWCRev.exe . GitRevisionInfo.tmpl GitRevisionInfo.h -q</Command>
     </PreBuildEvent>
     <PreBuildEvent>
       <Message>Configuring GIT Revisions</Message>

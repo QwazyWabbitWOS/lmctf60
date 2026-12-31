@@ -970,94 +970,115 @@ Searches the string for the given
 key and returns the associated value, or an empty string.
 ===============
 */
-char *Info_ValueForKey (char *s, char *key)
+char* Info_ValueForKey(const char* s, const char* key)
 {
-	char	pkey[MAX_INFO_STRING];
-	static	char value[2][MAX_INFO_STRING]; // Use two buffers so compares work without stomping on each other.
-	static	int	valueindex;
-	char	*o;
-	
-	valueindex ^= 1;
+	static char values[2][MAX_INFO_STRING];
+	static unsigned int value_index;
+	const char* key_start;
+	const char* value_start;
+	const char* separator;
+	char* value;
+	size_t key_length;
+	size_t value_length;
+
+	value_index ^= 1;
+	value = values[value_index];
+	value[0] = '\0';
+
+	if (!s || !key)
+		return value;
+
+	key_length = strlen(key);
+
 	if (*s == '\\')
 		s++;
-	while (1)
+
+	while (*s)
 	{
-		o = pkey;
-		while (*s != '\\')
+		key_start = s;
+		separator = strchr(s, '\\');
+
+		if (!separator)
+			return value;
+
+		if ((size_t)(separator - key_start) == key_length &&
+			strncmp(key_start, key, key_length) == 0)
 		{
-			if (!*s)
-				return "";
-			*o++ = *s++;
+			s = separator + 1;
+			value_start = s;
+			separator = strchr(s, '\\');
+
+			if (separator)
+				value_length = (size_t)(separator - value_start);
+			else
+				value_length = strlen(value_start);
+
+			if (value_length >= MAX_INFO_STRING)
+				value_length = MAX_INFO_STRING - 1;
+
+			memcpy(value, value_start, value_length);
+			value[value_length] = '\0';
+			return value;
 		}
-		*o = 0;
-		s++;
 
-		o = value[valueindex];
+		s = separator + 1;
+		separator = strchr(s, '\\');
 
-		while (*s != '\\' && *s)
-		{
-			if (!*s)
-				return "";
-			*o++ = *s++;
-		}
-		*o = 0;
+		if (!separator)
+			return value;
 
-		if (!strcmp (key, pkey) )
-			return value[valueindex];
-
-		if (!*s)
-			return "";
-		s++;
+		s = separator + 1;
 	}
+
+	return value;
 }
 
-void Info_RemoveKey (char *s, char *key)
+void Info_RemoveKey(char* s, const char* key)
 {
-	char	*start;
-	char	pkey[MAX_INFO_STRING];
-	char	value[MAX_INFO_STRING];
-	char	*o;
+	char* entry_start;
+	char* key_start;
+	char* value_start;
+	char* separator;
+	char* next_entry;
+	size_t key_length;
 
-	if (strstr (key, "\\"))
-	{
-//		Com_Printf ("Can't use a key with a \\\n");
+	if (!s || !key || strchr(key, '\\'))
 		return;
-	}
 
-	while (1)
+	key_length = strlen(key);
+	entry_start = s;
+
+	while (*entry_start)
 	{
-		start = s;
-		if (*s == '\\')
-			s++;
-		o = pkey;
-		while (*s != '\\')
-		{
-			if (!*s)
-				return;
-			*o++ = *s++;
-		}
-		*o = 0;
-		s++;
+		key_start = entry_start;
 
-		o = value;
-		while (*s != '\\' && *s)
-		{
-			if (!*s)
-				return;
-			*o++ = *s++;
-		}
-		*o = 0;
+		if (*key_start == '\\')
+			key_start++;
 
-		if (!strcmp (key, pkey) )
+		separator = strchr(key_start, '\\');
+
+		if (!separator)
+			return;
+
+		value_start = separator + 1;
+		next_entry = strchr(value_start, '\\');
+
+		if ((size_t)(separator - key_start) == key_length &&
+			strncmp(key_start, key, key_length) == 0)
 		{
-			strcpy (start, s);	// remove this part
+			if (next_entry)
+				memmove(entry_start, next_entry, strlen(next_entry) + 1);
+			else
+				*entry_start = '\0';
+
 			return;
 		}
 
-		if (!*s)
+		if (!next_entry)
 			return;
+
+		entry_start = next_entry;
 	}
-
 }
 
 

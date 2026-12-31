@@ -284,9 +284,9 @@ void InitGame(void)
 				char* tempname = gi.TagMalloc(100, TAG_GAME);
 				int tempmin = 0;
 				int tempmax = 99;
-				if (sscanf(line, "%s %d %d", tempname, &tempmin, &tempmax) != 3) {
-					if (sscanf(line, "%s %d", tempname, &tempmin) != 2) {
-						if (sscanf(line, "%s", tempname) != 1) {
+				if (sscanf(line, "%99s %d %d", tempname, &tempmin, &tempmax) != 3) {
+					if (sscanf(line, "%99s %d", tempname, &tempmin) != 2) {
+						if (sscanf(line, "%99s", tempname) != 1) {
 							sprintf(line, "Bad entry in maplist");
 							gi.dprintf(line);
 							gi.TagFree(tempname);
@@ -671,7 +671,7 @@ void WriteGame(char* filename, qboolean autosave)
 	if (!f)
 	{
 		gi.error("Couldn't open %s", filename);
-		return;
+		exit(EXIT_FAILURE);
 	}
 
 	memset(str, 0, sizeof(str));
@@ -701,7 +701,7 @@ void ReadGame(char* filename)
 	if (!f)
 	{
 		gi.error("Couldn't open %s", filename);
-		return;
+		exit(EXIT_FAILURE);
 	}
 
 	count = fread(str, sizeof(str), 1, f);
@@ -711,6 +711,7 @@ void ReadGame(char* filename)
 	{
 		fclose(f);
 		gi.error("Savegame from an older version.\n");
+		exit(EXIT_FAILURE);
 	}
 
 	g_edicts = gi.TagMalloc(game.maxentities * sizeof(g_edicts[0]), TAG_GAME);
@@ -852,7 +853,7 @@ void WriteLevel(char* filename)
 	if (!f)
 	{
 		gi.error("Couldn't open %s", filename);
-		return;
+		exit(EXIT_FAILURE);
 	}
 
 	// write out edict size for checking
@@ -908,8 +909,10 @@ void ReadLevel(char* filename)
 	size_t	count;
 
 	f = fopen(filename, "rb");
-	if (!f)
+	if (!f) {
 		gi.error("Couldn't open %s", filename);
+		exit(EXIT_FAILURE);
+	}
 
 	// free any dynamic memory allocated by loading the level
 	// base state
@@ -925,7 +928,7 @@ void ReadLevel(char* filename)
 	{
 		fclose(f);
 		gi.error("ReadLevel: mismatched edict size");
-		return; //never reached
+		exit(EXIT_FAILURE);
 	}
 
 	// check function pointer base address
@@ -935,7 +938,7 @@ void ReadLevel(char* filename)
 	{
 		fclose(f);
 		gi.error("ReadLevel: function pointers have moved");
-		return;
+		exit(EXIT_FAILURE);
 	}
 #else
 	gi.dprintf("Function offsets %d\n", ((byte*)base) - ((byte*)InitGame));
@@ -952,6 +955,7 @@ void ReadLevel(char* filename)
 		{
 			fclose(f);
 			gi.error("ReadLevel: failed to read entnum");
+			exit(EXIT_FAILURE);
 		}
 		if (entnum == -1)
 			break;

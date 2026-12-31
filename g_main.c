@@ -311,7 +311,7 @@ MapInfo *getRandomMapByPlayerCount(int count) {
 	//QW// Added. This should never happen.
 	if (!clPtr || !criteriaList) {
 		gi.error("%s line %i: NULL pointer error.", __func__, __LINE__);
-		abort(); // Shut up compiler.
+		exit(EXIT_FAILURE); // Shut up compiler.
 	}
 
 	clPtr->next = criteriaList;

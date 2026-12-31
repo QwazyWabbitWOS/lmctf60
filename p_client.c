@@ -12,9 +12,9 @@
 #include "bat.h"
 
 // Lithium II Zbot detect plugin
-#ifdef ZBOT
-qboolean ZbotCheck(edict_t *ent, usercmd_t *ucmd);
-#endif
+//#ifdef ZBOT
+//extern qboolean ZbotCheck(edict_t *ent, usercmd_t *ucmd);
+//#endif
 
 void ClientUserinfoChanged (edict_t *ent, char *userinfo);
 //void Check_Drop_Flag(edict_t *ent);
@@ -1542,7 +1542,7 @@ void	SelectSpawnPoint (edict_t *ent, vec3_t origin, vec3_t angles)
 			if (!spot) 
 			{
 				gi.error("Couldn't find spawn point %s\n", game.spawnpoint);
-				return;
+				exit(EXIT_FAILURE);
 			}
 		}
 	}
@@ -3229,7 +3229,7 @@ void ClientOldSetSkin(edict_t *ent, char *input)
 	if (sscanf(s, "%d", &skinnum))
 	{
 		// First, check if skin matches proper format MJD Suggest Parens
-		err = sscanf(s, "%[^/]/%[^-]-%c%c%d", dir, set, &color, &gender, &num);
+		err = sscanf(s, "%511[^/]/%511[^-]-%c%c%d", dir, set, &color, &gender, &num);
 		if (err)
 		{
 			// Next, check if gender matches properly

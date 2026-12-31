@@ -753,7 +753,9 @@ qboolean ctf_flagtouch (edict_t *ent, edict_t *other)
 					other->client->pers.netname,
 					flagcolor);
 
-				Team_cprint(otherflag->flagteam, message, elsemessage);
+				if (otherflag) {
+					Team_cprint(otherflag->flagteam, message, elsemessage);
+				}
 
 				// Award Assists for captures
 				assister = ctf_findplayer(NULL, NULL, other->client->ctf.teamnum);  // LM_Hati NULL second argument allows assisting yourself

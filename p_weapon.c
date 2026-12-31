@@ -7,7 +7,7 @@
 // SKWiD MOD
 #include "plasma.h"
 extern void fire_plasma (edict_t *ent, vec3_t start, vec3_t dir, int mode);
-extern void Weapon_PLASMA_Generic (edict_t *,int,int,int,int,int *,int *,void(*fire)(edict_t *));
+extern void Weapon_PLASMA_Generic(edict_t* ent, int FRAME_ACTIVATE_LAST, int FRAME_FIRE_LAST, int FRAME_IDLE_LAST, int FRAME_DEACTIVATE_LAST, int* pause_frames, int* fire_frames, void (*fire)(edict_t* ent));
 // END
 #include "g_ctffunc.h"
 

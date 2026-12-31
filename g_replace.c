@@ -16,9 +16,9 @@ void string_replace(edict_t *person, char *inmsg, char *outmsg, int outsize)
 	tmpstr = (char *)gi.TagMalloc(outsize * 2, TAG_LEVEL);
 	
 	//initialize strings empty
-	tmpstr[0] = 0;
-	result[0] = 0;
-	substr[0] = 0;
+	if (tmpstr) tmpstr[0] = 0;
+	if (result) result[0] = 0;
+	if (substr) substr[0] = 0;
 	
 	if ( (substr != NULL) && (result != NULL) && (tmpstr != NULL) )
 	{

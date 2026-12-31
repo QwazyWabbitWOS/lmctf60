@@ -97,7 +97,7 @@ void SkinsReadFile()
 	skinlistinuse = true;
 	colorindex = SKIN_RED;
 
-	while (tempbuf - newb < (ptrdiff_t)size && sscanf(tempbuf,"%[^\n]", line))
+	while (tempbuf - newb < (ptrdiff_t)size && sscanf(tempbuf,"%511[^\n]", line))
 	{
 		tempbuf += strlen(line);
 		
@@ -116,7 +116,7 @@ void SkinsReadFile()
 			colorindex = SKIN_BLUE;
 
 		// If it is a skin, add it to the list
-		if (strlen(line) && sscanf(line, "%[^/]/%s", model, skin) == 2)
+		if (strlen(line) && sscanf(line, "%511[^/]/%511s", model, skin) == 2)
 		{
 			// Add to the red list?
 			if (colorindex == SKIN_RED)
@@ -179,8 +179,8 @@ SkinValid(edict_t *ent, char *input)
 	if (!input)
 		return false;
 
-	// Parse our input skin and model
-	if (sscanf(input, "%[^/]/%s", model, skin) != 2)
+	// Parse our input skin and model, limit input to 511 chars to avoid buffer overflow
+	if (sscanf(input, "%511[^/]/%511s", model, skin) != 2)
 		return false; // Doesn't contain skin and model
 
 	if (ent->client->ctf.teamnum == CTF_TEAM_RED)

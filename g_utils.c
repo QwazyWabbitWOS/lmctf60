@@ -449,8 +449,10 @@ edict_t *G_Spawn (void)
 		}
 	}
 	
-	if (i == game.maxentities)
-		gi.error ("ED_Alloc: no free edicts");
+	if (i == game.maxentities) {
+		gi.error("ED_Alloc: no free edicts");
+		exit(EXIT_FAILURE);
+	}
 		
 	globals.num_edicts++;
 	G_InitEdict (e);
